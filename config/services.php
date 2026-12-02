@@ -35,4 +35,11 @@ return [
         'server_key' => env('FCM_SERVER_KEY'),
     ],
 
+    // Public API key ids (the X-API-Key value, never the secret) that are not limited by
+    // subscription expiry or SMS count, e.g. the AQIVARA demo sites. Comma-separated.
+    'subscription_exempt_api_keys' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string) env('SUBSCRIPTION_EXEMPT_API_KEYS', ''))
+    ))),
+
 ];

@@ -34,12 +34,18 @@
                     <form method="POST" action="{{ route('customer.devices.rename', $device) }}">
                         @csrf @method('PATCH')
                         <input type="hidden" name="name" value="{{ $device->name }}">
-                        <input name="sim_number" type="tel" maxlength="32" value="{{ $device->sim_number }}" placeholder="+91…" style="margin:0;width:70%;display:inline-block">
+                        <input name="sim_number" type="tel" maxlength="32" value="{{ $device->sim_number }}" placeholder="+91…" style="margin:0;width:40%;display:inline-block">
+                        <select name="sim_slot" title="SIM used to send SMS" style="margin:0;width:30%;display:inline-block">
+                            @unless($device->sim_slot)
+                                <option value="">Default SIM</option>
+                            @endunless
+                            @foreach([1, 2] as $slot)
+                                <option value="{{ $slot }}" @selected($device->sim_slot === $slot)>SIM {{ $slot }}</option>
+                            @endforeach
+                        </select>
                         <button class="btn btn-secondary" type="submit">Save</button>
                     </form>
-                    @if($device->sim_slot)
-                        <small>SIM {{ $device->sim_slot }}{{ $device->sim_carrier ? ' · '.$device->sim_carrier : '' }}</small>
-                    @endif
+                    <small>SMS is sent from the selected SIM slot{{ $device->sim_carrier ? ' ('.$device->sim_carrier.')' : '' }}. Change it together with the number.</small>
                 </td>
                 <td>{{ $device->model }}</td>
                 <td><span class="badge ok">{{ $device->status }}</span></td>

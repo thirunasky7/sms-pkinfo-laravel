@@ -20,10 +20,6 @@
                 <button class="btn" type="submit">Login</button>
             </div>
         </form>
-        <p style="margin-top:1.2rem;font-size:0.85rem;color:var(--muted);">
-            Demo: admin@sms-gateway.test / password<br>
-            Demo: customer@sms-gateway.test / password
-        </p>
     </div>
 </div>
 @endsection

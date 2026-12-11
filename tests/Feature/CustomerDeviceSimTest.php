@@ -45,6 +45,23 @@ class CustomerDeviceSimTest extends TestCase
         $this->actingAs($user)->get(route('customer.devices'))->assertOk()->assertSee('+91 98765 43210');
     }
 
+    public function test_changing_the_sim_in_the_dashboard_reaches_the_device(): void
+    {
+        $user = $this->makeCustomer();
+        [$device, $headers] = $this->makeDeviceWithToken($user, ['sim_slot' => 1, 'sim_carrier' => 'Airtel']);
+
+        $this->actingAs($user)
+            ->patch(route('customer.devices.rename', $device), ['name' => 'Phone', 'sim_number' => '9876543210', 'sim_slot' => 2])
+            ->assertSessionHasNoErrors();
+
+        $this->assertNull($device->fresh()->sim_carrier);
+
+        $this->app['auth']->forgetGuards();
+        $this->postJson('/api/v1/devices/heartbeat', [], $headers)
+            ->assertOk()
+            ->assertJsonPath('device.sim_slot', 2);
+    }
+
     public function test_customer_cannot_edit_another_accounts_device(): void
     {
         $device = $this->makeDevice($this->makeCustomer());

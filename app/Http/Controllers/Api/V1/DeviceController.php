@@ -113,7 +113,8 @@ class DeviceController extends Controller
             ->get(['id', 'recipient', 'body', 'status']);
 
         return response()->json([
-            'device' => $device->only(['id', 'status', 'last_sync_at']),
+            // The app sends from sim_slot, so a change in the dashboard takes effect here.
+            'device' => $device->only(['id', 'status', 'last_sync_at', 'sim_slot']),
             'pending_messages' => $pending,
         ]);
     }

@@ -19,7 +19,7 @@
 </div>
 <div class="card">
     <table>
-        <thead><tr><th>Name</th><th>SIM</th><th>Model</th><th>Status</th><th>Last sync</th><th>Actions</th></tr></thead>
+        <thead><tr><th>Name</th><th>Mobile number</th><th>Model</th><th>Status</th><th>Last sync</th><th>Actions</th></tr></thead>
         <tbody>
         @forelse($devices as $device)
             <tr>
@@ -30,7 +30,17 @@
                         <button class="btn btn-secondary" type="submit">Save</button>
                     </form>
                 </td>
-                <td>{{ $device->sim_number }}</td>
+                <td>
+                    <form method="POST" action="{{ route('customer.devices.rename', $device) }}">
+                        @csrf @method('PATCH')
+                        <input type="hidden" name="name" value="{{ $device->name }}">
+                        <input name="sim_number" type="tel" maxlength="32" value="{{ $device->sim_number }}" placeholder="+91…" style="margin:0;width:70%;display:inline-block">
+                        <button class="btn btn-secondary" type="submit">Save</button>
+                    </form>
+                    @if($device->sim_slot)
+                        <small>SIM {{ $device->sim_slot }}{{ $device->sim_carrier ? ' · '.$device->sim_carrier : '' }}</small>
+                    @endif
+                </td>
                 <td>{{ $device->model }}</td>
                 <td><span class="badge ok">{{ $device->status }}</span></td>
                 <td>{{ $device->last_sync_at }}</td>

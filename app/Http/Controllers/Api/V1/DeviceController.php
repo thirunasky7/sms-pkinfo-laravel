@@ -43,6 +43,8 @@ class DeviceController extends Controller
             'token' => 'required|string',
             'imei' => 'nullable|string|max:64',
             'sim_number' => 'nullable|string|max:32',
+            'sim_slot' => 'nullable|integer|min:1|max:8',
+            'sim_carrier' => 'nullable|string|max:64',
             'model' => 'nullable|string|max:255',
             'android_version' => 'nullable|string|max:32',
             'fcm_token' => 'nullable|string',
@@ -60,6 +62,8 @@ class DeviceController extends Controller
             'name' => $data['name'] ?? ($data['model'] ?? 'Android Device'),
             'imei' => $data['imei'] ?? null,
             'sim_number' => $data['sim_number'] ?? null,
+            'sim_slot' => $data['sim_slot'] ?? null,
+            'sim_carrier' => $data['sim_carrier'] ?? null,
             'model' => $data['model'] ?? null,
             'android_version' => $data['android_version'] ?? null,
             'fcm_token' => $data['fcm_token'] ?? null,
@@ -74,7 +78,7 @@ class DeviceController extends Controller
 
         return response()->json([
             'device' => $device->only([
-                'id', 'name', 'imei', 'sim_number', 'model', 'android_version', 'status',
+                'id', 'name', 'imei', 'sim_number', 'sim_slot', 'sim_carrier', 'model', 'android_version', 'status',
             ]),
             'token' => $accessToken,
             'token_type' => 'Bearer',

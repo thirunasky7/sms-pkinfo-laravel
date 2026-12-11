@@ -17,6 +17,8 @@ class Device extends Authenticatable
         'name',
         'imei',
         'sim_number',
+        'sim_slot',
+        'sim_carrier',
         'model',
         'android_version',
         'fcm_token',
@@ -28,6 +30,7 @@ class Device extends Authenticatable
 
     protected $casts = [
         'last_sync_at' => 'datetime',
+        'sim_slot' => 'integer',
     ];
 
     public function user(): BelongsTo

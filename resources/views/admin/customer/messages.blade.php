@@ -12,22 +12,12 @@
 @endsection
 @section('content')
 <div class="card">
-    <form method="GET">
-        <select name="direction" onchange="this.form.submit()">
-            <option value="">All</option>
-            <option value="outgoing" @selected(request('direction')==='outgoing')>Outgoing</option>
-            <option value="incoming" @selected(request('direction')==='incoming')>Incoming</option>
-        </select>
-    </form>
-</div>
-<div class="card">
     <table>
-        <thead><tr><th>Dir</th><th>Party</th><th>Body</th><th>Status</th><th>Retries</th><th>When</th></tr></thead>
+        <thead><tr><th>To</th><th>Body</th><th>Status</th><th>Retries</th><th>When</th></tr></thead>
         <tbody>
         @foreach($messages as $m)
             <tr>
-                <td>{{ $m->direction }}</td>
-                <td>{{ $m->direction === 'outgoing' ? $m->recipient : $m->sender }}</td>
+                <td>{{ $m->recipient }}</td>
                 <td>{{ \Illuminate\Support\Str::limit($m->body, 60) }}</td>
                 <td>{{ $m->status }}</td>
                 <td>{{ $m->retry_count }}</td>

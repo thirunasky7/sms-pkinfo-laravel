@@ -38,9 +38,8 @@ class CustomerAdminController extends Controller
             'devices' => Device::where('user_id', $accountId)->count(),
             'online' => Device::where('user_id', $accountId)->where('status', 'online')->count(),
             'sentToday' => Message::where('user_id', $accountId)->where('direction', 'outgoing')->whereDate('created_at', today())->count(),
-            'receivedToday' => Message::where('user_id', $accountId)->where('direction', 'incoming')->whereDate('created_at', today())->count(),
             'subscription' => $subscription,
-            'recentMessages' => Message::where('user_id', $accountId)->latest()->limit(10)->get(),
+            'recentMessages' => Message::where('user_id', $accountId)->where('direction', 'outgoing')->latest()->limit(10)->get(),
         ]);
     }
 
@@ -76,10 +75,15 @@ class CustomerAdminController extends Controller
     {
         abort_unless($device->user_id === $this->accountId(), 403);
 
-        $data = $request->validate(['name' => 'required|string|max:255']);
-        $device->update(['name' => $data['name']]);
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'sim_number' => ['sometimes', 'nullable', 'string', 'max:32', 'regex:/^\+?[0-9][0-9 \-]{3,}$/'],
+        ], [
+            'sim_number.regex' => 'Enter a valid mobile number (digits, spaces or dashes, optional leading +).',
+        ]);
+        $device->update($data);
 
-        return back()->with('success', 'Device renamed.');
+        return back()->with('success', 'Device updated.');
     }
 
     public function removeDevice(Device $device)
@@ -91,10 +95,11 @@ class CustomerAdminController extends Controller
         return back()->with('success', 'Device removed.');
     }
 
-    public function messages(Request $request)
+    public function messages()
     {
+        // Only SMS requested through the platform. SMS received on the phone is not shown here.
         $messages = Message::where('user_id', $this->accountId())
-            ->when($request->direction, fn ($q) => $q->where('direction', $request->direction))
+            ->where('direction', 'outgoing')
             ->latest()
             ->paginate(40);
 

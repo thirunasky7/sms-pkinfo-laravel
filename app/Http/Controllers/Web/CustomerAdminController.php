@@ -78,9 +78,17 @@ class CustomerAdminController extends Controller
         $data = $request->validate([
             'name' => 'required|string|max:255',
             'sim_number' => ['sometimes', 'nullable', 'string', 'max:32', 'regex:/^\+?[0-9][0-9 \-]{3,}$/'],
+            'sim_slot' => 'sometimes|nullable|integer|in:1,2',
         ], [
             'sim_number.regex' => 'Enter a valid mobile number (digits, spaces or dashes, optional leading +).',
         ]);
+
+        // An empty choice means "leave the SIM as it is".
+        if (empty($data['sim_slot'])) {
+            unset($data['sim_slot']);
+        } elseif ((int) $data['sim_slot'] !== $device->sim_slot) {
+            $data['sim_carrier'] = null; // belonged to the previous SIM
+        }
         $device->update($data);
 
         return back()->with('success', 'Device updated.');

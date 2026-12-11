@@ -40,7 +40,26 @@
                 <td>{{ $user->name }}</td>
                 <td>{{ $user->email }}</td>
                 <td><span class="badge {{ $user->status === 'active' ? 'ok' : 'bad' }}">{{ $user->status }}</span></td>
-                <td>{{ $user->activeSubscription->plan->name ?? '-' }}</td>
+                <td>
+                    @if($user->role === 'customer_admin')
+                        {{ $user->activeSubscription->plan->name ?? 'No plan' }}
+                        @if($user->activeSubscription)
+                            <br><small>{{ $user->activeSubscription->sms_used }} SMS used · expires {{ $user->activeSubscription->expires_at->format('d M Y') }}</small>
+                        @endif
+                        <form method="POST" action="{{ route('super.users.plan', $user) }}" onsubmit="return confirm('Start this plan today? Used counts reset to zero.')">
+                            @csrf @method('PATCH')
+                            <select name="plan_id" required style="width:auto;margin:.35rem 0 0">
+                                <option value="">Select plan</option>
+                                @foreach($plans as $plan)
+                                    <option value="{{ $plan->id }}">{{ $plan->name }} ({{ $plan->sms_limit }} SMS)</option>
+                                @endforeach
+                            </select>
+                            <button class="btn btn-secondary" type="submit">Change plan</button>
+                        </form>
+                    @else
+                        <small>Uses the parent account's plan</small>
+                    @endif
+                </td>
                 <td>
                     <form method="POST" action="{{ route('super.users.status', $user) }}">
                         @csrf @method('PATCH')

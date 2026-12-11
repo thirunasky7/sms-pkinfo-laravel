@@ -24,7 +24,7 @@
 </div>
 <div class="card">
     <table>
-        <thead><tr><th>Name</th><th>Limit</th><th>Price</th><th>Days</th><th>Active</th></tr></thead>
+        <thead><tr><th>Name</th><th>Limit</th><th>Price</th><th>Days</th><th>Active</th><th>Action</th></tr></thead>
         <tbody>
         @foreach($plans as $plan)
             <tr>
@@ -33,6 +33,7 @@
                 <td>{{ $plan->currency }} {{ $plan->price }}</td>
                 <td>{{ $plan->duration_days }}</td>
                 <td>{{ $plan->is_active ? 'yes' : 'no' }}</td>
+                <td><a class="btn btn-secondary" href="{{ route('super.plans.edit', $plan) }}">Edit</a></td>
             </tr>
         @endforeach
         </tbody>

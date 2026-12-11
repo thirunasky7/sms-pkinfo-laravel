@@ -10,6 +10,7 @@ use App\Models\SubscriptionPlan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rule;
 
@@ -99,6 +100,39 @@ class SuperAdminController extends Controller
         return back()->with('success', 'User status updated.');
     }
 
+    public function updateUserPlan(Request $request, User $user)
+    {
+        // Sub-admins send on their parent's subscription, so they have no plan of their own.
+        abort_unless($user->role === 'customer_admin', 404);
+
+        $data = $request->validate([
+            'plan_id' => ['required', Rule::exists('subscription_plans', 'id')->where('is_active', true)],
+        ]);
+        $plan = SubscriptionPlan::findOrFail($data['plan_id']);
+
+        // The old subscription is kept as history; the new one starts today with zero usage.
+        DB::transaction(function () use ($user, $plan) {
+            $user->subscriptions()->whereIn('status', ['active', 'grace'])->update(['status' => 'cancelled']);
+            $user->subscriptions()->create([
+                'plan_id' => $plan->id,
+                'starts_at' => now(),
+                'expires_at' => now()->addDays($plan->duration_days),
+                'status' => 'active',
+            ]);
+        });
+
+        AuditLog::create([
+            'admin_id' => Auth::id(),
+            'action' => 'user.plan_changed',
+            'target_type' => User::class,
+            'target_id' => $user->id,
+            'meta' => ['plan_id' => $plan->id],
+            'ip' => $request->ip(),
+        ]);
+
+        return back()->with('success', "{$user->name} is now on the {$plan->name} plan.");
+    }
+
     public function devices()
     {
         $devices = Device::with('user')->latest()->paginate(30);
@@ -147,5 +181,35 @@ class SuperAdminController extends Controller
         SubscriptionPlan::create($data + ['is_active' => true, 'currency' => 'INR']);
 
         return back()->with('success', 'Plan created.');
+    }
+
+    public function editPlan(SubscriptionPlan $plan)
+    {
+        return view('admin.super.plan-edit', compact('plan'));
+    }
+
+    public function updatePlan(Request $request, SubscriptionPlan $plan)
+    {
+        $data = $request->validate([
+            'name' => 'required|string|max:255',
+            'sms_limit' => 'required|integer|min:1',
+            'whatsapp_limit' => 'nullable|integer|min:0',
+            'price' => 'required|numeric|min:0|max:99999999',
+            'duration_days' => 'required|integer|min:1',
+            'is_active' => 'required|boolean',
+        ]);
+
+        $plan->update($data);
+
+        AuditLog::create([
+            'admin_id' => Auth::id(),
+            'action' => 'plan.updated',
+            'target_type' => SubscriptionPlan::class,
+            'target_id' => $plan->id,
+            'meta' => $data,
+            'ip' => $request->ip(),
+        ]);
+
+        return redirect()->route('super.plans')->with('success', 'Plan updated.');
     }
 }

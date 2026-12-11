@@ -22,11 +22,14 @@ Route::middleware(['auth', 'role:super_admin'])->prefix('super')->name('super.')
     Route::get('/users', [SuperAdminController::class, 'users'])->name('users');
     Route::post('/users', [SuperAdminController::class, 'storeUser'])->name('users.store');
     Route::patch('/users/{user}/status', [SuperAdminController::class, 'updateUserStatus'])->name('users.status');
+    Route::patch('/users/{user}/plan', [SuperAdminController::class, 'updateUserPlan'])->name('users.plan');
     Route::get('/devices', [SuperAdminController::class, 'devices'])->name('devices');
     Route::patch('/devices/{device}/status', [SuperAdminController::class, 'updateDeviceStatus'])->name('devices.status');
     Route::get('/messages', [SuperAdminController::class, 'messages'])->name('messages');
     Route::get('/plans', [SuperAdminController::class, 'plans'])->name('plans');
     Route::post('/plans', [SuperAdminController::class, 'storePlan'])->name('plans.store');
+    Route::get('/plans/{plan}/edit', [SuperAdminController::class, 'editPlan'])->name('plans.edit');
+    Route::patch('/plans/{plan}', [SuperAdminController::class, 'updatePlan'])->name('plans.update');
 });
 
 Route::middleware(['auth', 'role:customer_admin,sub_admin'])->prefix('customer')->name('customer.')->group(function () {
